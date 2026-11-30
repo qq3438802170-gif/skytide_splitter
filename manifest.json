@@ -1,0 +1,68 @@
+{
+  "apiVersion": 1,
+  "id": "skytide_splitter",
+  "name": "对话分段 Pro",
+  "version": "1.0.0",
+  "description": "在机器人回复发出前自动拦截，按设定拆成多条消息；支持智能断句保护、文本清理替换、三档设置、手动 /split 与分段预览",
+  "author": "yutan123",
+  "entry": "main.js",
+  "entryFormat": "commonjs",
+  "icon": "icon.png",
+  "permissions": [
+    "chat.send",
+    "chat.read",
+    "chat.reply.intercept",
+    "context.inject",
+    "storage"
+  ],
+  "requiredCapabilities": [
+    "chat.reply.intercept",
+    "chat.send",
+    "chat.read",
+    "commands",
+    "config.ui",
+    "ui.web",
+    "runtime.sleep",
+    "context.inject"
+  ],
+  "modules": [
+    "lib/config.js",
+    "lib/text.js",
+    "lib/splitter.js",
+    "lib/plan.js",
+    "lib/send.js"
+  ],
+  "commands": [
+    "split",
+    "splitpreview"
+  ],
+  "hooks": [
+    "chat.reply.before",
+    "context.build"
+  ],
+  "ui": {
+    "type": "web",
+    "entry": "web/index.html"
+  },
+  "tools": [
+    {
+      "name": "preview_split",
+      "description": "只预览一段文字会如何分段，不发送消息。普通回复由插件在发出前自动分段，不需要调用发送工具；用户想先看拆分效果或每段字数时使用。",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 16000,
+            "description": "要预览的回复文本"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,526 @@
+{
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "config_mode": {
+      "type": "string",
+      "title": "配置模式",
+      "description": "简易模式只留几个开关；进阶模式用符号列表和开关微调；专业模式开放正则、均分比例与延迟公式。切换后保存即可生效。",
+      "enum": ["简易模式", "进阶模式", "专业模式"],
+      "default": "简易模式",
+      "x-ui": {
+        "group": "配置模式"
+      }
+    },
+    "auto_intercept": {
+      "type": "boolean",
+      "title": "自动拦截机器人回复并分段",
+      "description": "开启后，机器人的回复在发出前会被拦截，按下面的规则拆成多条消息；关闭后只保留 /split 命令和分段预览。",
+      "default": true,
+      "x-ui": {
+        "group": "拦截设置"
+      }
+    },
+    "simple_enable": {
+      "type": "boolean",
+      "title": "开启分段发送",
+      "description": "简易模式的总开关。关闭后不自动分段，/split 也把整段文字作为一条消息发出。",
+      "default": true,
+      "x-ui": {
+        "group": "简易模式",
+        "visibleWhen": {"config_mode": "简易模式"}
+      }
+    },
+    "simple_max_segments": {
+      "type": "integer",
+      "title": "最多拆成几条",
+      "description": "一次最多发出几条消息，最多 10 条，建议 3～7 条。",
+      "default": 5,
+      "minimum": 1,
+      "maximum": 10,
+      "x-ui": {
+        "widget": "slider",
+        "step": 1,
+        "unit": "条",
+        "group": "简易模式",
+        "visibleWhen": {"config_mode": "简易模式"}
+      }
+    },
+    "simple_speed": {
+      "type": "string",
+      "title": "发送节奏",
+      "description": "自动分段与 /split 的每条停顿：自然按下一段字数计算，快速几乎不停，慢速每条多停一会。自动分段单段最多等待 10 分钟。",
+      "enum": ["快速", "自然", "慢速"],
+      "default": "自然",
+      "x-ui": {
+        "group": "简易模式",
+        "visibleWhen": {"config_mode": "简易模式"}
+      }
+    },
+    "simple_remove_texts": {
+      "type": "string",
+      "title": "删除这些文本（每行一个）",
+      "description": "分段前先删掉的内容，例如模型常用的口头前缀「注：」。留空不删除。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 3,
+        "group": "简易模式",
+        "visibleWhen": {"config_mode": "简易模式"}
+      }
+    },
+    "adv_speed": {
+      "type": "string",
+      "title": "发送节奏",
+      "description": "与简易模式相同：自然按字数线性等待，快速 0.3 秒，慢速 2.5 秒；自动分段同样生效。",
+      "enum": ["快速", "自然", "慢速"],
+      "default": "自然",
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_split_chars": {
+      "type": "string",
+      "title": "从哪些符号后断开（每行一个）",
+      "description": "遇到这些符号就在符号后分段。换行请写 \\n，制表符 \\t，空格 \\s。",
+      "default": "。\n？\n！\n?\n!\n；\n;\n\\n",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 6,
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_no_split_around": {
+      "type": "string",
+      "title": "这些文本前后不分段（每行一个）",
+      "description": "分段点紧挨着这些文本时不断开，例如填 Provider 后，「测试。 Provider 是…」不会在句号后拆开。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 3,
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_max_segments": {
+      "type": "integer",
+      "title": "最多拆成几段",
+      "description": "超出上限的尾部内容会合并到最后一段。单次调用上限 10 条。",
+      "default": 7,
+      "minimum": 1,
+      "maximum": 10,
+      "x-ui": {
+        "widget": "slider",
+        "step": 1,
+        "unit": "段",
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_balanced": {
+      "type": "boolean",
+      "title": "智能均分",
+      "description": "按总字数和段数计算目标长度，尽量让每段篇幅均衡；过短的尾段会并入上一段。",
+      "default": true,
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_min_segment_length": {
+      "type": "integer",
+      "title": "最小段长",
+      "description": "均分模式下避免切出过短碎片，尾段低于该字数会合并。",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 200,
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_trim_blank": {
+      "type": "boolean",
+      "title": "清理每段首尾空行",
+      "description": "只清理段首段尾的空白行，不影响段内换行。",
+      "default": true,
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_clean_before": {
+      "type": "string",
+      "title": "分段前删除这些文本（每行一个）",
+      "description": "在拆分之前先从整段回复中删除，减少无效分段。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 3,
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_clean_after": {
+      "type": "string",
+      "title": "分段后删除这些文本（每行一个）",
+      "description": "拆分完成后，再从每一段中删除。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 3,
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_replace_rules": {
+      "type": "string",
+      "title": "文本替换规则（每行「查找=>替换」）",
+      "description": "分段前统一替换，所有规则同时生效。替换留空表示删除。支持 \\n、\\t、\\s。示例：喵=>猫",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 4,
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_stop_on_interrupt": {
+      "type": "boolean",
+      "title": "被打断时合并剩余内容",
+      "description": "发送间隔中检测到用户发来新消息时，把剩下的分段合并成一条发出，不继续刷屏。需要读取会话消息。",
+      "default": false,
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_reverse_replace": {
+      "type": "boolean",
+      "title": "反向替换用户输入",
+      "description": "把替换规则倒过来用于用户消息，将还原后的原文作为参考记忆交给模型。例如规则「1=>2」时，用户输入「2」会被理解为「1」。",
+      "default": false,
+      "x-ui": {
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_min_length": {
+      "type": "integer",
+      "title": "最短触发字数",
+      "description": "整段文本少于该字数时不拆分，直接一条发出。0 表示不限制。",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 16000,
+      "x-ui": {
+        "unit": "字",
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "adv_max_length": {
+      "type": "integer",
+      "title": "最长处理字数",
+      "description": "整段文本超过该字数时跳过分段，直接一条发出。0 表示不限制。",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 16000,
+      "x-ui": {
+        "unit": "字",
+        "group": "进阶模式",
+        "visibleWhen": {"config_mode": "进阶模式"}
+      }
+    },
+    "pro_split_regex": {
+      "type": "string",
+      "title": "分段正则",
+      "description": "用正则匹配分段点，匹配到的部分会留在上一段末尾。默认在中文句号、问号、叹号、英文标点、换行和省略号处断开。",
+      "default": "[。？！?!\\n…]+",
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_smart_split": {
+      "type": "boolean",
+      "title": "智能保护",
+      "description": "开启后不在成对括号、引号、代码块、思维链标签和 Markdown 表格内部切断。",
+      "default": true,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_no_split_around": {
+      "type": "string",
+      "title": "这些文本前后不分段（每行一个）",
+      "description": "分段点紧挨着这些文本时不断开。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 3,
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_max_segments": {
+      "type": "integer",
+      "title": "最大段数",
+      "description": "超出上限的尾部内容合并到最后一段；单次调用上限 10 条。",
+      "default": 7,
+      "minimum": 1,
+      "maximum": 10,
+      "x-ui": {
+        "widget": "slider",
+        "step": 1,
+        "unit": "段",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_balanced": {
+      "type": "boolean",
+      "title": "智能均分",
+      "description": "按总字数和段数计算目标长度，尽量均匀分配。",
+      "default": true,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_min_segment_length": {
+      "type": "integer",
+      "title": "最小段长",
+      "description": "均分模式下的最小目标长度，过短的尾段会合并。",
+      "default": 10,
+      "minimum": 0,
+      "maximum": 200,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_ratio_min": {
+      "type": "number",
+      "title": "均分下限比例",
+      "description": "累计字数低于「理想段长 × 该比例」时不提前断开。",
+      "default": 0.4,
+      "minimum": 0.1,
+      "maximum": 1,
+      "x-ui": {
+        "widget": "slider",
+        "step": 0.05,
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_ratio_max": {
+      "type": "number",
+      "title": "均分上限比例",
+      "description": "累计字数超过「理想段长 × 该比例」时，尝试在逗号、顿号等次级标点处提前断开。",
+      "default": 0.9,
+      "minimum": 0.1,
+      "maximum": 1,
+      "x-ui": {
+        "widget": "slider",
+        "step": 0.05,
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_trim_blank": {
+      "type": "boolean",
+      "title": "清理每段首尾空行",
+      "description": "只清理段首段尾的空白行，不影响段内换行。",
+      "default": true,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_clean_before_regex": {
+      "type": "string",
+      "title": "前置清理正则",
+      "description": "分段前执行的全局正则替换（删除匹配内容）。留空跳过。",
+      "default": "",
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_clean_after_regex": {
+      "type": "string",
+      "title": "后置清理正则",
+      "description": "分段后逐段执行的全局正则替换（删除匹配内容）。留空跳过。",
+      "default": "",
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_replace_rules": {
+      "type": "string",
+      "title": "文本替换规则（每行「查找=>替换」）",
+      "description": "分段前统一替换，所有规则同时生效；支持 \\n、\\t、\\s。",
+      "default": "",
+      "x-ui": {
+        "widget": "multiline",
+        "rows": 4,
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_stop_on_interrupt": {
+      "type": "boolean",
+      "title": "被打断时合并剩余内容",
+      "description": "发送间隙检测到新的用户消息时，把剩余分段合并成一条发出。需要读取会话消息。",
+      "default": false,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_reverse_replace": {
+      "type": "boolean",
+      "title": "反向替换用户输入",
+      "description": "把替换规则倒过来用于用户消息，将还原后的原文作为参考记忆交给模型。",
+      "default": false,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_min_length": {
+      "type": "integer",
+      "title": "最短触发字数",
+      "description": "整段文本少于该字数时不拆分。0 表示不限制。",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 16000,
+      "x-ui": {
+        "unit": "字",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_max_length": {
+      "type": "integer",
+      "title": "最长处理字数",
+      "description": "整段文本超过该字数时不拆分。0 表示不限制。",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 16000,
+      "x-ui": {
+        "unit": "字",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_delay_strategy": {
+      "type": "string",
+      "title": "延迟策略",
+      "description": "自动分段与 /split 共用的间隔算法：linear 按下一段字数线性计算；log 对数增长；random 随机区间；fixed 固定值。自动分段单段最多等待 10 分钟、总计 30 分钟；/split 总计 90 秒。",
+      "enum": ["linear", "log", "random", "fixed"],
+      "default": "linear",
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_linear_base": {
+      "type": "number",
+      "title": "线性基础值（秒）",
+      "description": "线性策略：等待 = 基础值 + 字数 × 系数，单段最长 10 分钟。",
+      "default": 0.5,
+      "minimum": 0,
+      "maximum": 600,
+      "x-ui": {
+        "unit": "秒",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_linear_factor": {
+      "type": "number",
+      "title": "线性字数系数（秒/字）",
+      "description": "每多一个字增加的等待时间。",
+      "default": 0.1,
+      "minimum": 0,
+      "maximum": 2,
+      "x-ui": {
+        "unit": "秒/字",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_log_base": {
+      "type": "number",
+      "title": "对数基础值（秒）",
+      "description": "对数策略：等待 = 基础值 + 系数 × ln(字数+1)，最长 300 秒。",
+      "default": 0.5,
+      "minimum": 0,
+      "maximum": 600,
+      "x-ui": {
+        "unit": "秒",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_log_factor": {
+      "type": "number",
+      "title": "对数系数",
+      "description": "对数策略的增长系数。",
+      "default": 0.8,
+      "minimum": 0,
+      "maximum": 5,
+      "x-ui": {
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_random_min": {
+      "type": "number",
+      "title": "随机最小等待（秒）",
+      "description": "随机策略的取值下限，单段最长 10 分钟。",
+      "default": 1,
+      "minimum": 0,
+      "maximum": 600,
+      "x-ui": {
+        "unit": "秒",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_random_max": {
+      "type": "number",
+      "title": "随机最大等待（秒）",
+      "description": "随机策略的取值上限，单段最长 10 分钟；小于下限时会自动交换。",
+      "default": 3,
+      "minimum": 0,
+      "maximum": 600,
+      "x-ui": {
+        "unit": "秒",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    },
+    "pro_fixed_delay": {
+      "type": "number",
+      "title": "固定等待（秒）",
+      "description": "固定策略每条之间的等待时间，单段最长 10 分钟。",
+      "default": 1.5,
+      "minimum": 0,
+      "maximum": 600,
+      "x-ui": {
+        "unit": "秒",
+        "group": "专业模式",
+        "visibleWhen": {"config_mode": "专业模式"}
+      }
+    }
+  }
+}
+
+
+
