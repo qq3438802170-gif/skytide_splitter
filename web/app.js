@@ -43,7 +43,9 @@
   }
 
   function seconds(value) {
-    return (Math.round(value / 100) / 10).toFixed(1);
+    var secondsValue = Math.round(value / 100) / 10;
+    if (secondsValue >= 60) return (Math.round(secondsValue / 6) / 10).toFixed(1) + ' 分钟';
+    return secondsValue.toFixed(1) + ' 秒';
   }
 
   function render(data) {
@@ -112,7 +114,10 @@
     setBusy(true);
     try {
       var data = await window.tideUI.call('preview', {text: text});
+      var scrollTop = window.scrollY || window.pageYOffset || 0;
       render(data);
+      // 结果插入后保持当前滚动位置，避免页面突然跳走。
+      window.scrollTo(0, scrollTop);
     } catch (error) {
       showError('预览失败：' + (error && error.message ? error.message : error));
     } finally {
@@ -125,7 +130,6 @@
   sampleButton.addEventListener('click', function () {
     textArea.value = SAMPLE;
     setCounter();
-    textArea.focus();
   });
 
   setCounter();
