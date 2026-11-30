@@ -1,0 +1,10 @@
+{
+  "id": "skytide_splitter",
+  "name": "对话分段 Pro",
+  "author": "yutan123",
+  "description": "在机器人回复发出前自动拦截，按设定拆成多条消息；支持智能断句保护、文本清理替换、三档设置、手动 /split 与分段预览",
+  "repository": "https://github.com/qq3438802170-gif/skytide_splitter",
+  "version": "1.0.0",
+  "icon": "market-icon.webp",
+  "changelog": "首次发布：机器人回复自动分段；支持长延迟、三档设置、智能断句保护、文本清理替换、手动 /split 与分段预览。"
+}
