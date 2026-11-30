@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对话分段预览</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="title-row">
+      <h1>对话分段 Pro</h1>
+      <span id="mode-badge" class="badge">读取中</span>
+    </div>
+    <p id="summary" class="summary">正在读取当前设置…</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <label class="label" for="text">待分段文本</label>
+      <textarea id="text" maxlength="16000" spellcheck="false"
+        placeholder="粘贴一段准备发出的回复，预览会按当前设置拆成多条消息。这里只做预览，不会真的发送。"></textarea>
+      <div class="toolbar">
+        <button id="preview" class="primary" type="button">预览分段</button>
+        <button id="sample" class="ghost" type="button">填入示例</button>
+        <span id="counter" class="counter">0 字</span>
+      </div>
+      <p id="error" class="error" hidden></p>
+      <p class="hint">分段结果与自动拦截、<code>/split</code> 命令完全一致；延迟按「下一段」字数计算，仅用于手动发送。</p>
+    </section>
+
+    <section id="result" class="result" hidden>
+      <div id="result-head" class="result-head"></div>
+      <div id="warnings" class="warnings" hidden></div>
+      <ol id="segments" class="segments"></ol>
+    </section>
+  </main>
+
+  <footer>
+    <span>自动分段 · 单条最多 16000 字 · 单条等待最多 10 分钟 · 整轮最多 30 分钟</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
