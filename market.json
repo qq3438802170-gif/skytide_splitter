@@ -6,5 +6,5 @@
   "repository": "https://github.com/qq3438802170-gif/skytide_splitter",
   "version": "1.0.0",
   "icon": "market-icon.webp",
-  "changelog": "首次发布：机器人回复自动分段；支持长延迟、三档设置、智能断句保护、文本清理替换、手动 /split 与分段预览。"
+  "changelog": "首次发布：机器人回复自动分段，换行也会逐行分段；支持长延迟、三档设置、智能断句保护、文本清理替换、手动 /split 与分段预览。"
 }
